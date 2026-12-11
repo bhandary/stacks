@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -47,6 +47,16 @@ function fromBook(book: Book): BookInput {
   };
 }
 
+function initialDraft(book: Book | null, preset?: BookInput | null): BookInput {
+  return book ? fromBook(book) : preset ? { ...EMPTY, ...preset } : EMPTY;
+}
+
+function formResetKey(book: Book | null, preset?: BookInput | null): string {
+  if (book) return `book:${book.id}`;
+  if (preset) return `preset:${preset.isbn ?? ""}:${preset.title ?? ""}`;
+  return "new";
+}
+
 export function BookForm({
   open,
   book,
@@ -62,20 +72,40 @@ export function BookForm({
   onSaved: (book: Book) => void;
   onDeleted?: (id: string) => void;
 }) {
-  const [draft, setDraft] = useState<BookInput>(EMPTY);
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <BookFormFields
+        key={`${open}:${formResetKey(book, preset)}`}
+        book={book}
+        preset={preset}
+        onOpenChange={onOpenChange}
+        onSaved={onSaved}
+        onDeleted={onDeleted}
+      />
+    </Dialog>
+  );
+}
+
+function BookFormFields({
+  book,
+  preset,
+  onOpenChange,
+  onSaved,
+  onDeleted,
+}: {
+  book: Book | null;
+  preset?: BookInput | null;
+  onOpenChange: (open: boolean) => void;
+  onSaved: (book: Book) => void;
+  onDeleted?: (id: string) => void;
+}) {
+  const [draft, setDraft] = useState<BookInput>(() => initialDraft(book, preset));
   const [busy, setBusy] = useState(false);
   const [lookupBusy, setLookupBusy] = useState(false);
   const [error, setError] = useState("");
-  const [lookupNote, setLookupNote] = useState("");
-
-  useEffect(() => {
-    if (!open) return;
-    setDraft(book ? fromBook(book) : preset ? { ...EMPTY, ...preset } : EMPTY);
-    setError("");
-    setLookupNote(preset?.title ? "Imported catalog details." : "");
-    setBusy(false);
-    setLookupBusy(false);
-  }, [open, book, preset]);
+  const [lookupNote, setLookupNote] = useState(() =>
+    preset?.title ? "Imported catalog details." : "",
+  );
 
   function setField<K extends keyof BookInput>(key: K, value: BookInput[K]) {
     setDraft((current) => ({ ...current, [key]: value }));
@@ -178,7 +208,6 @@ export function BookForm({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{book ? "Edit book" : "Add a book"}</DialogTitle>
@@ -332,6 +361,5 @@ export function BookForm({
           </div>
         </form>
       </DialogContent>
-    </Dialog>
   );
 }

@@ -208,158 +208,158 @@ function BookFormFields({
   }
 
   return (
-      <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>{book ? "Edit book" : "Add a book"}</DialogTitle>
-          <DialogDescription>
-            {book
-              ? "Update the details on this shelf copy."
-              : "Look up an ISBN or type the details yourself."}
-          </DialogDescription>
-        </DialogHeader>
-        <form className="grid gap-3" onSubmit={save}>
+    <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-md">
+      <DialogHeader>
+        <DialogTitle>{book ? "Edit book" : "Add a book"}</DialogTitle>
+        <DialogDescription>
+          {book
+            ? "Update the details on this shelf copy."
+            : "Look up an ISBN or type the details yourself."}
+        </DialogDescription>
+      </DialogHeader>
+      <form className="grid gap-3" onSubmit={save}>
+        <div className="grid gap-1.5">
+          <Label htmlFor="isbn">ISBN</Label>
+          <div className="flex gap-2">
+            <Input
+              id="isbn"
+              data-testid="isbn-input"
+              value={draft.isbn ?? ""}
+              onChange={(event) => setField("isbn", event.target.value)}
+              placeholder="978..."
+              inputMode="numeric"
+            />
+            <Button
+              type="button"
+              variant="outline"
+              data-testid="lookup-isbn"
+              onClick={lookup}
+              disabled={lookupBusy}
+            >
+              {lookupBusy ? "Looking…" : "Lookup"}
+            </Button>
+          </div>
+          {lookupNote ? (
+            <p className="text-xs text-muted-foreground" data-testid="lookup-note">
+              {lookupNote}
+            </p>
+          ) : null}
+        </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor="title">Title</Label>
+          <Input
+            id="title"
+            data-testid="title-input"
+            required
+            value={draft.title}
+            onChange={(event) => setField("title", event.target.value)}
+          />
+        </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor="author">Author</Label>
+          <Input
+            id="author"
+            data-testid="author-input"
+            value={draft.author ?? ""}
+            onChange={(event) => setField("author", event.target.value)}
+          />
+        </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor="category">Category</Label>
+          <Input
+            id="category"
+            data-testid="category-input"
+            value={draft.category ?? ""}
+            onChange={(event) => setField("category", event.target.value)}
+          />
+        </div>
+        <div className="grid grid-cols-2 gap-3">
           <div className="grid gap-1.5">
-            <Label htmlFor="isbn">ISBN</Label>
-            <div className="flex gap-2">
-              <Input
-                id="isbn"
-                data-testid="isbn-input"
-                value={draft.isbn ?? ""}
-                onChange={(event) => setField("isbn", event.target.value)}
-                placeholder="978..."
-                inputMode="numeric"
-              />
+            <Label htmlFor="status">Status</Label>
+            <select
+              id="status"
+              data-testid="status-select"
+              className="h-8 rounded-lg border border-input bg-background px-2.5 text-sm"
+              value={draft.status ?? "owned"}
+              onChange={(event) => setField("status", event.target.value as BookStatus)}
+            >
+              <option value="owned">Owned</option>
+              <option value="reading">Reading</option>
+              <option value="read">Read</option>
+            </select>
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor="year">Year</Label>
+            <Input
+              id="year"
+              data-testid="year-input"
+              inputMode="numeric"
+              value={draft.year ?? ""}
+              onChange={(event) =>
+                setField("year", event.target.value ? Number(event.target.value) : null)
+              }
+            />
+          </div>
+        </div>
+        <div className="grid gap-1.5">
+          <Label>Rating</Label>
+          <div className="flex items-center gap-1" data-testid="rating-picker">
+            {Array.from({ length: 5 }, (_, index) => {
+              const value = index + 1;
+              const active = (draft.rating ?? 0) >= value;
+              return (
+                <button
+                  key={value}
+                  type="button"
+                  data-testid={`rating-star-${value}`}
+                  aria-label={`${value} star${value === 1 ? "" : "s"}`}
+                  className="rounded-md p-1"
+                  onClick={() => setField("rating", draft.rating === value ? null : value)}
+                >
+                  <Star
+                    className={`size-5 ${active ? "fill-amber-400 text-amber-400" : "text-stone-300"}`}
+                  />
+                </button>
+              );
+            })}
+          </div>
+        </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor="notes">Notes</Label>
+          <Textarea
+            id="notes"
+            data-testid="notes-input"
+            value={draft.notes ?? ""}
+            onChange={(event) => setField("notes", event.target.value)}
+            rows={3}
+          />
+        </div>
+        <div className="sticky bottom-0 flex flex-col gap-2 border-t bg-popover pt-3">
+          {error ? (
+            <p className="text-sm text-destructive" data-testid="form-error" role="alert">
+              {error}
+            </p>
+          ) : null}
+          <div className="flex items-center justify-between gap-2">
+            {book ? (
               <Button
                 type="button"
-                variant="outline"
-                data-testid="lookup-isbn"
-                onClick={lookup}
-                disabled={lookupBusy}
+                variant="destructive"
+                data-testid="delete-book"
+                onClick={remove}
+                disabled={busy}
               >
-                {lookupBusy ? "Looking…" : "Lookup"}
+                Delete
               </Button>
-            </div>
-            {lookupNote ? (
-              <p className="text-xs text-muted-foreground" data-testid="lookup-note">
-                {lookupNote}
-              </p>
-            ) : null}
+            ) : (
+              <span />
+            )}
+            <Button type="submit" data-testid="save-book" disabled={busy}>
+              {busy ? "Saving…" : book ? "Save changes" : "Add to shelf"}
+            </Button>
           </div>
-          <div className="grid gap-1.5">
-            <Label htmlFor="title">Title</Label>
-            <Input
-              id="title"
-              data-testid="title-input"
-              required
-              value={draft.title}
-              onChange={(event) => setField("title", event.target.value)}
-            />
-          </div>
-          <div className="grid gap-1.5">
-            <Label htmlFor="author">Author</Label>
-            <Input
-              id="author"
-              data-testid="author-input"
-              value={draft.author ?? ""}
-              onChange={(event) => setField("author", event.target.value)}
-            />
-          </div>
-          <div className="grid gap-1.5">
-            <Label htmlFor="category">Category</Label>
-            <Input
-              id="category"
-              data-testid="category-input"
-              value={draft.category ?? ""}
-              onChange={(event) => setField("category", event.target.value)}
-            />
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div className="grid gap-1.5">
-              <Label htmlFor="status">Status</Label>
-              <select
-                id="status"
-                data-testid="status-select"
-                className="h-8 rounded-lg border border-input bg-background px-2.5 text-sm"
-                value={draft.status ?? "owned"}
-                onChange={(event) => setField("status", event.target.value as BookStatus)}
-              >
-                <option value="owned">Owned</option>
-                <option value="reading">Reading</option>
-                <option value="read">Read</option>
-              </select>
-            </div>
-            <div className="grid gap-1.5">
-              <Label htmlFor="year">Year</Label>
-              <Input
-                id="year"
-                data-testid="year-input"
-                inputMode="numeric"
-                value={draft.year ?? ""}
-                onChange={(event) =>
-                  setField("year", event.target.value ? Number(event.target.value) : null)
-                }
-              />
-            </div>
-          </div>
-          <div className="grid gap-1.5">
-            <Label>Rating</Label>
-            <div className="flex items-center gap-1" data-testid="rating-picker">
-              {Array.from({ length: 5 }, (_, index) => {
-                const value = index + 1;
-                const active = (draft.rating ?? 0) >= value;
-                return (
-                  <button
-                    key={value}
-                    type="button"
-                    data-testid={`rating-star-${value}`}
-                    aria-label={`${value} star${value === 1 ? "" : "s"}`}
-                    className="rounded-md p-1"
-                    onClick={() => setField("rating", draft.rating === value ? null : value)}
-                  >
-                    <Star
-                      className={`size-5 ${active ? "fill-amber-400 text-amber-400" : "text-stone-300"}`}
-                    />
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-          <div className="grid gap-1.5">
-            <Label htmlFor="notes">Notes</Label>
-            <Textarea
-              id="notes"
-              data-testid="notes-input"
-              value={draft.notes ?? ""}
-              onChange={(event) => setField("notes", event.target.value)}
-              rows={3}
-            />
-          </div>
-          <div className="sticky bottom-0 flex flex-col gap-2 border-t bg-popover pt-3">
-            {error ? (
-              <p className="text-sm text-destructive" data-testid="form-error" role="alert">
-                {error}
-              </p>
-            ) : null}
-            <div className="flex items-center justify-between gap-2">
-              {book ? (
-                <Button
-                  type="button"
-                  variant="destructive"
-                  data-testid="delete-book"
-                  onClick={remove}
-                  disabled={busy}
-                >
-                  Delete
-                </Button>
-              ) : (
-                <span />
-              )}
-              <Button type="submit" data-testid="save-book" disabled={busy}>
-                {busy ? "Saving…" : book ? "Save changes" : "Add to shelf"}
-              </Button>
-            </div>
-          </div>
-        </form>
-      </DialogContent>
+        </div>
+      </form>
+    </DialogContent>
   );
 }

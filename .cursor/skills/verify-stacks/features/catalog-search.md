@@ -39,6 +39,7 @@ Preconditions:
 
 ## Gotchas
 
+- `GOOGLE_BOOKS_API_KEY` is read in `src/lib/lookup.ts` and is not set in this local verify launch (launch unsets ambient Google auth env; it never injects a Books key). It is also unset on the Railway production service. Keyless Google Books shares anonymous quota and often returns HTTP 429. Do not weaken `catalog-merge` to accept a single-source note: that sub-feature fails when Google does not answer. Open Library alone is not a pass here. If merge fails for that reason, stop and report it; do not skip the journey or change the expected note.
 - The search box filters cards in the browser. It does not request `/api/books?q=`. An empty network log during search is expected. `/api/books?q=` is a different entry point and is not what the box does.
 - Category options are built from the books on the shelf. `Fiction` is absent until The Hobbit has loaded.
 - Sort is client-side among the cards that already passed the search and filters. Clear the search before asserting title order.

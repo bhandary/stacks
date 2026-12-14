@@ -153,7 +153,8 @@ FIXTURE_PID=$!
 FIXTURE_PGID="$(ps -o pgid= -p "$FIXTURE_PID" | tr -d ' ')"
 
 AUTH_SECRET="$(cat "$STATE_DIR/secret")"
-nohup env \
+# Next.js 16.x can throw SecurityFatalError when CURSOR_AGENT is set.
+nohup env -u CURSOR_AGENT \
   -u AUTH_GOOGLE_ID \
   -u AUTH_GOOGLE_SECRET \
   -u AUTH_REDIRECT_PROXY_URL \

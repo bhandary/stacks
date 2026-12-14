@@ -27,7 +27,7 @@ What that does:
 2. Ignores an ambient `DATABASE_URL`. It creates `stacks_verify_<run-id>` on local Postgres (`127.0.0.1:5432`, role `stacks` / password `stacks`, the same local role as the README). Hosted URLs are rejected before that.
 3. Starts the Postgres 16 cluster with `pg_ctlcluster` when `pg_isready` fails. `apt-get install postgresql` on this image can leave the cluster stopped because `policy-rc.d` blocks the package start.
 4. Generates a one-run `AUTH_SECRET` (mode `600`, under `/tmp/stacks-verify-<run-id>/secret`). It does not print the secret.
-5. Starts `scripts/test/oidc-fixture.mjs` on the fixture port, then the repo dev command: `node_modules/.bin/next dev -H 0.0.0.0 -p $PORT`. The child environment sets `STACKS_AUTH_TEST_OIDC=1`, `STACKS_AUTH_TEST_ISSUER=http://127.0.0.1:<fixture-port>`, `AUTH_URL=http://localhost:<port>`, and `PGSSL=0`. It unsets `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`, `AUTH_REDIRECT_PROXY_URL`, `NODE_ENV`, and Railway/Vercel variables so the fixture is allowed and this run does not call Google.
+5. Starts `scripts/test/oidc-fixture.mjs` on the fixture port, then the repo dev command: `node_modules/.bin/next dev -H 0.0.0.0 -p $PORT`. The child environment sets `STACKS_AUTH_TEST_OIDC=1`, `STACKS_AUTH_TEST_ISSUER=http://127.0.0.1:<fixture-port>`, `AUTH_URL=http://localhost:<port>`, and `PGSSL=0`. It unsets `CURSOR_AGENT` (Next.js 16.x can throw `SecurityFatalError` when that variable is set), `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`, `AUTH_REDIRECT_PROXY_URL`, `NODE_ENV`, and Railway/Vercel variables so the fixture is allowed and this run does not call Google. `AUTH_GOOGLE_*` names stay the ones Auth.js and AUTH.md use; this launch simply leaves them unset.
 6. Waits until the app is usable, not merely bound:
    - `GET /api/health` returns `{"ok":true,"db":true}` (`ensureSchema` has created `users`, `accounts`, `sessions`, `books`, and `user_settings`)
    - discovery answers at `$STACKS_AUTH_TEST_ISSUER/.well-known/openid-configuration`
@@ -94,6 +94,12 @@ The typed scan path, including a bad check digit, is:
 node .cursor/skills/verify-stacks/scripts/drive-scan-isbn.mjs
 ```
 
+Manual add with reload and a Postgres row check (features/add-edit-book.md `add-manual`):
+
+```bash
+node .cursor/skills/verify-stacks/scripts/drive-add-manual.mjs
+```
+
 Other features use the same browser settings and the same sign-in. Their steps are in `features/`. `npm run verify` (`scripts/verify/drive.mjs`) is a separate full-shelf script: it signs in only as account A, looks up a live ISBN, edits, searches, deletes, and scans. It does not create a scratch database, does not prove account B, and deletes rows for `9780451524935` and `9780141439518`. Do not treat it as a substitute for one feature file.
 
 `npm run test:auth` and `npm run test:backup` are HTTP and browser checks against their own disposable databases. They are not this UI map. `npm run formal:isbn` checks ISBN check digits. `npm run check:lookup` stubs `fetch` and does not prove a live catalog merge.
@@ -136,6 +142,7 @@ A launch that fails after it has created the scratch database cleans that attemp
 | `scripts/cleanup.sh` | `bash .cursor/skills/verify-stacks/scripts/cleanup.sh` |
 | `scripts/ready-sign-in.mjs` | Called by `launch.sh`. Runs the alice probe and sign-out. `AUTH_URL` must already be the launched origin. |
 | `scripts/drive-sign-in.mjs` | `node .cursor/skills/verify-stacks/scripts/drive-sign-in.mjs` |
+| `scripts/drive-add-manual.mjs` | `node .cursor/skills/verify-stacks/scripts/drive-add-manual.mjs` |
 | `scripts/drive-scan-isbn.mjs` | `node .cursor/skills/verify-stacks/scripts/drive-scan-isbn.mjs` |
 
 All three shell scripts are executable. `STACKS_VERIFY_STATE` overrides the current-run symlink for doctor, cleanup, drive, and the ready probe's sibling scripts.

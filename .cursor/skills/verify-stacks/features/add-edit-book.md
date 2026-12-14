@@ -26,6 +26,14 @@ Preconditions:
 - The shelf can already contain the three example books. This journey adds `9780451524935` and removes it before the end.
 - Lookup needs a live network path to Open Library and Google Books. There is no fixture catalog.
 
+The shipped `add-manual` + reload proof is:
+
+```bash
+node .cursor/skills/verify-stacks/scripts/drive-add-manual.mjs
+```
+
+That script signs in as account A, saves `Shelf Card`, reloads, and checks `/api/books` plus a Postgres row. The remaining sub-features below use the same browser settings.
+
 - **Manual add.** Click `add-book`. Fill `title-input` with `Shelf Card` and `author-input` with `Manual Author`. Click `save-book` (accessible name `Add to shelf`). The dialog closes and a heading `Shelf Card` is visible. `fetch("/api/books")` includes that title with an empty ISBN.
 - **Lookup.** Click `add-book`. Fill `isbn-input` with `9780451524935`. Click `lookup-isbn`. Wait until `title-input` matches `/1984|nineteen/i` and `data-testid="lookup-note"` is visible. Screenshot the filled dialog, then click `save-book`. A card whose `data-title` is the imported title is visible. `/api/books` returns that title with ISBN `9780451524935`.
 - **Edit.** Click that card. In the dialog named `Edit book`, `status-select` selects `reading` and `rating-star-4` (`aria-label="4 stars"`) is clicked. Click `save-book` (accessible name `Save changes`). The card's `status-badge` reads `Reading` and `rating-stars` has `aria-label="4 stars"`.
@@ -37,6 +45,7 @@ Preconditions:
 
 ## Gotchas
 
+- `GOOGLE_BOOKS_API_KEY` is unset locally in this launch and on Railway. Keyless Google Books often returns HTTP 429; Open Library can still fill the title for `add-lookup`. That single-source note is allowed here. The both-sources merge lives in catalog-search and must not be weakened.
 - `save-book` stays disabled while the request is in flight. Wait for the dialog to close, not for the button label alone.
 - A title is required. An ISBN-only form does not save until lookup or typing fills the title. The invalid-ISBN check runs only after a title is present.
 - A blank ISBN stays blank. A valid ISBN-10 or ISBN-13 is stored as the ISBN-13 from `normalizeIsbn`. The form submits the typed value; the canonical ISBN is the one `/api/books` returns after save.

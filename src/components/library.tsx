@@ -54,7 +54,6 @@ export function Library({
   const [importing, setImporting] = useState(false);
 
   const load = useCallback(async () => {
-    setError("");
     try {
       const response = await fetch("/api/books");
       if (response.status === 401) {
@@ -64,6 +63,7 @@ export function Library({
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error || "Failed to load books");
       setBooks(payload.books as Book[]);
+      setError("");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Failed to load books");
     } finally {
@@ -72,8 +72,35 @@ export function Library({
   }, []);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    let cancelled = false;
+
+    fetch("/api/books")
+      .then(async (response) => {
+        if (response.status === 401) {
+          window.location.assign("/login");
+          return null;
+        }
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || "Failed to load books");
+        return payload.books as Book[];
+      })
+      .then((next) => {
+        if (cancelled || next === null) return;
+        setBooks(next);
+        setError("");
+      })
+      .catch((cause) => {
+        if (cancelled) return;
+        setError(cause instanceof Error ? cause.message : "Failed to load books");
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const categories = useMemo(() => {
     return Array.from(new Set(books.map((book) => book.category).filter(Boolean))).sort();
@@ -295,7 +322,14 @@ export function Library({
             <p className="text-sm text-destructive" data-testid="load-error">
               {error}
             </p>
-            <Button className="mt-3" variant="outline" onClick={() => void load()}>
+            <Button
+              className="mt-3"
+              variant="outline"
+              onClick={() => {
+                setError("");
+                void load();
+              }}
+            >
               Try again
             </Button>
           </div>

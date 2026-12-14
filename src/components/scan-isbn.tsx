@@ -24,6 +24,17 @@ export function ScanIsbn({
   onClose: () => void;
   onDetected: (isbn: string) => void;
 }) {
+  if (!open) return null;
+  return <ScanIsbnSession onClose={onClose} onDetected={onDetected} />;
+}
+
+function ScanIsbnSession({
+  onClose,
+  onDetected,
+}: {
+  onClose: () => void;
+  onDetected: (isbn: string) => void;
+}) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const onDetectedRef = useRef(onDetected);
   const [manual, setManual] = useState("");
@@ -36,12 +47,7 @@ export function ScanIsbn({
   }, [onDetected]);
 
   useEffect(() => {
-    if (!open) return;
-
     handled.current = false;
-    setManual("");
-    setError("");
-    setStatus("Starting camera…");
 
     const video = videoRef.current;
     if (!video) return;
@@ -164,9 +170,7 @@ export function ScanIsbn({
         video.srcObject = null;
       }
     };
-  }, [open]);
-
-  if (!open) return null;
+  }, []);
 
   return (
     <div

@@ -12,12 +12,16 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import type { Book, BookInput, BookLookup } from "@/lib/types";
 
 type SortKey = "newest" | "oldest" | "title" | "author" | "rating";
+
+const shelfMenuItemClass =
+  "min-h-11 cursor-pointer whitespace-nowrap px-3 py-2.5 hover:bg-accent focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50";
 
 async function signOutOfStacks() {
   const csrf = await fetch("/api/auth/csrf");
@@ -207,27 +211,34 @@ export function Library({
         </div>
         <DropdownMenu>
           <DropdownMenuTrigger
-            className="inline-flex size-9 items-center justify-center rounded-full bg-white text-stone-700 shadow-sm ring-1 ring-black/5"
+            className="inline-flex size-11 items-center justify-center rounded-full bg-white text-stone-700 shadow-sm ring-1 ring-black/5 outline-none hover:bg-stone-50 focus-visible:ring-2 focus-visible:ring-stone-400/70"
             aria-label="Shelf menu"
             data-testid="shelf-menu"
           >
             <MoreHorizontal className="size-4" />
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
+          <DropdownMenuContent align="end" className="w-auto min-w-[200px] p-1.5">
             <DropdownMenuItem
+              className={shelfMenuItemClass}
               data-testid="backup-restore-menu"
               onClick={() => setBackupOpen(true)}
             >
               Backup & Restore
             </DropdownMenuItem>
             <DropdownMenuItem
+              className={shelfMenuItemClass}
               data-testid="remove-examples-menu"
               disabled={!examples}
               onClick={() => void removeExamples()}
             >
               Remove examples
             </DropdownMenuItem>
-            <DropdownMenuItem data-testid="sign-out" onClick={() => void signOutOfStacks()}>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              className={shelfMenuItemClass}
+              data-testid="sign-out"
+              onClick={() => void signOutOfStacks()}
+            >
               Sign out
             </DropdownMenuItem>
           </DropdownMenuContent>

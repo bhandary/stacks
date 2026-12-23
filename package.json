@@ -3,8 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev -H 0.0.0.0 -p 43177 --webpack",
-    "build": "next build --webpack",
+    "dev": "next dev -H 0.0.0.0 -p 43177",
+    "build": "next build",
     "start": "next start -H 0.0.0.0",
     "lint": "eslint",
     "verify:doctor": "bash scripts/verify/doctor.sh",

@@ -21,6 +21,15 @@ const instrument = Instrument_Serif({
 export const metadata: Metadata = {
   title: "Stacks",
   description: "A personal shelf for the books you own, read, and keep meaning to start.",
+  applicationName: "Stacks",
+  appleWebApp: {
+    capable: true,
+    title: "Stacks",
+    statusBarStyle: "default",
+  },
+  icons: {
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
 };
 
 export const viewport: Viewport = {

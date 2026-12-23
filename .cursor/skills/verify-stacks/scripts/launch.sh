@@ -175,7 +175,7 @@ nohup env -u CURSOR_AGENT \
   STACKS_AUTH_TEST_OIDC=1 \
   STACKS_AUTH_TEST_ISSUER="$ISSUER" \
   PORT="$PORT" \
-  "$NEXT_BIN" dev -H 0.0.0.0 -p "$PORT" > "$EVIDENCE_DIR/logs/next.log" 2>&1 &
+  "$NEXT_BIN" dev -H 0.0.0.0 -p "$PORT" --webpack > "$EVIDENCE_DIR/logs/next.log" 2>&1 &
 APP_PID=$!
 APP_PGID="$(ps -o pgid= -p "$APP_PID" | tr -d ' ')"
 disown "$FIXTURE_PID" "$APP_PID" 2>/dev/null || true

@@ -38,4 +38,4 @@ if [[ "${STACKS_VERIFY_PROD:-}" == "1" ]]; then
   exec npx next start -H 0.0.0.0 -p "$PORT"
 fi
 
-exec npx next dev -H 0.0.0.0 -p "$PORT"
+exec npx next dev -H 0.0.0.0 -p "$PORT" --webpack

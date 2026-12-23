@@ -21,7 +21,7 @@ import type { Book, BookInput, BookLookup } from "@/lib/types";
 type SortKey = "newest" | "oldest" | "title" | "author" | "rating";
 
 const shelfMenuItemClass =
-  "min-h-11 cursor-pointer whitespace-nowrap px-3 py-2.5 hover:bg-accent focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50";
+  "min-h-12 cursor-pointer whitespace-nowrap px-3 py-2.5 hover:bg-accent focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50";
 
 async function signOutOfStacks() {
   const csrf = await fetch("/api/auth/csrf");
@@ -287,7 +287,7 @@ export function Library({
       <div className="mt-3 grid grid-cols-3 gap-2">
         <select
           data-testid="filter-category"
-          className="h-10 rounded-full border border-black/8 bg-white px-3 text-xs"
+          className="h-10 min-w-0 rounded-full border border-black/8 bg-white px-2 text-xs"
           value={category}
           onChange={(event) => setCategory(event.target.value)}
         >
@@ -300,7 +300,7 @@ export function Library({
         </select>
         <select
           data-testid="filter-status"
-          className="h-10 rounded-full border border-black/8 bg-white px-3 text-xs"
+          className="h-10 min-w-0 rounded-full border border-black/8 bg-white px-2 text-xs"
           value={status}
           onChange={(event) => setStatus(event.target.value)}
         >
@@ -311,7 +311,7 @@ export function Library({
         </select>
         <select
           data-testid="filter-sort"
-          className="h-10 rounded-full border border-black/8 bg-white px-3 text-xs"
+          className="h-10 min-w-0 rounded-full border border-black/8 bg-white px-2 text-xs"
           value={sort}
           onChange={(event) => setSort(event.target.value as SortKey)}
         >
